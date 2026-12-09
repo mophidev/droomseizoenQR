@@ -1,4 +1,0 @@
-import http from 'node:http';
-import {createReadStream} from 'node:fs';
-import {stat} from 'node:fs/promises';
-http.createServer(async(req,res)=>{const path=req.url==='/'?'/index.html':req.url;if(!['GET','HEAD'].includes(req.method)||!/^\/(index\.html|glb\/[1-6]\.glb)$/.test(path)){res.writeHead(404).end();return;}const file=new URL('.'+path,import.meta.url);try{const info=await stat(file);res.writeHead(200,{'Content-Length':info.size,'Content-Type':path.endsWith('.glb')?'model/gltf-binary':'text/html; charset=utf-8'});if(req.method==='HEAD'){res.end();return;}const stream=createReadStream(file);stream.on('error',()=>res.destroy());res.on('close',()=>stream.destroy());stream.pipe(res);}catch{res.writeHead(404).end();}}).listen(8080,'127.0.0.1',()=>console.log('Open http://localhost:8080 in Chrome of Edge. Stoppen: Ctrl+C.'));

@@ -1,1 +1,88 @@
-<!doctype html><html lang=nl><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>MyMachine AR</title><script type=module src='https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js'></script><style>body{font:16px system-ui;margin:16px;background:#edf3f8}model-viewer{width:100%;height:70dvh;background:#dbe7f0}button{font:inherit;padding:12px}</style><p><a href='index.html'>Terug naar montage</a></p><h1 id=title>MyMachine AR</h1><model-viewer id=ar camera-controls ar ar-modes='webxr quick-look' ar-placement=floor ar-scale=fixed><button slot=ar-button>Plaats in AR</button></model-viewer><p id=help>Open op een geschikt mobiel apparaat en tik op ‘Plaats in AR’.</p><script>const n=new URLSearchParams(location.search).get('v');const v=/^[1-6]$/.test(n)?n:'1';const ar=document.querySelector('#ar');document.querySelector('#title').textContent=`MyMachine · Weergave ${v} (gemonteerd)`;ar.src=`glb/ar-${v}.glb`;ar.addEventListener('error',()=>document.querySelector('#help').textContent='Het AR-model kon niet worden geladen.');</script></html>
+
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Droomseizoen AR</title>
+
+    <script type="module"
+        src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js">
+    </script>
+
+    <style>
+        body {
+            font: 16px system-ui;
+            margin: 16px;
+            background: #edf3f8;
+        }
+
+        model-viewer {
+            width: 100%;
+            height: 70dvh;
+            background: #dbe7f0;
+        }
+
+        button {
+            font: inherit;
+            padding: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <p>
+        <a href="index.html">Terug naar montage</a>
+    </p>
+
+    <h1 id="titel">Droomseizoen AR</h1>
+
+    <model-viewer
+        id="model"
+        camera-controls
+        ar
+        ar-modes="webxr quick-look"
+        ar-placement="floor"
+        ar-scale="fixed">
+
+        <button slot="ar-button">
+            Plaats in AR
+        </button>
+
+    </model-viewer>
+
+    <p id="instructie">
+        Open op een geschikt mobiel apparaat en tik op 'Plaats in AR'.
+    </p>
+
+    <script>
+
+        // Geselecteerde weergave ophalen uit de URL
+        const parameters = new URLSearchParams(location.search);
+        const nummer = parameters.get('v');
+
+        // Bij een ongeldig nummer de eerste weergave gebruiken
+        const weergave = /^[1-6]$/.test(nummer) ? nummer : '1';
+
+        const model = document.querySelector('#model');
+        const titel = document.querySelector('#titel');
+        const instructie = document.querySelector('#instructie');
+
+        // Titel aanpassen en het bijbehorende model laden
+        titel.textContent = `Droomseizoen · Weergave ${weergave} (gemonteerd)`;
+        model.src = `glb/ar-${weergave}.glb`;
+
+        model.addEventListener('error', () => {
+            instructie.textContent =
+                'Het AR-model kon niet worden geladen.';
+        });
+
+    </script>
+
+</body>
+
+</html>
