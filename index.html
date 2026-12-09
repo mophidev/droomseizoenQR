@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <title>Droomseizoen 3D & AR</title>
+
+    <script type="module"
+        src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js">
+    </script>
+
+    <style>
+        /* Algemene opmaak */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font: 16px system-ui, sans-serif;
+            background: #edf3f8;
+            color: #152a3d;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 12px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        p {
+            margin: 0.35rem 0 0.65rem;
+        }
+
+        .bijschrift {
+            font-weight: 600;
+        }
+
+        /* 3D-weergave */
+
+        model-viewer {
+            width: 100%;
+            height: 64dvh;
+            min-height: 260px;
+            background: #dbe7f0;
+            border-radius: 14px;
+        }
+
+        /* Knoppen en navigatie */
+
+        button {
+            font: inherit;
+            min-height: 44px;
+            padding: 6px 12px;
+            border: 1px solid #6a8296;
+            border-radius: 8px;
+            background: #fff;
+            color: #152a3d;
+            cursor: pointer;
+        }
+
+        button[aria-current="true"],
+        #ar {
+            background: #165d81;
+            color: #fff;
+        }
+
+        button:focus-visible {
+            outline: 3px solid #bb5a00;
+        }
+
+        nav {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 5px;
+            margin-top: 9px;
+        }
+
+        nav button {
+            min-width: 0;
+            padding: 4px;
+        }
+
+        /* AR-weergave */
+
+        .bediening {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .bediening button {
+            pointer-events: auto;
+        }
+
+        model-viewer[ar-status="session-started"] #ar {
+            display: none;
+        }
+
+        model-viewer:not([ar-status="session-started"]) #plaatsing {
+            display: none;
+        }
+
+        #plaatsing {
+            background: #ffffffed;
+            padding: 6px;
+            border-radius: 8px;
+        }
+
+        #status {
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main>
+        <h1>Droomseizoen</h1>
+
+        <p class="bijschrift" id="bijschrift">
+            1 · Volledige assemblage
+        </p>
+
+        <model-viewer
+            id="model"
+            src="glb/1.glb"
+            alt="Droomseizoen – volledige assemblage"
+            camera-controls
+            touch-action="pan-y"
+            shadow-intensity="1"
+            ar
+            ar-modes="webxr quick-look"
+            ar-placement="floor"
+            ar-scale="fixed"
+            autoplay
+            animation-name="Montage"
+            interaction-prompt="none">
+
+            <button id="ar" slot="ar-button">
+                Bekijk in AR
+            </button>
+
+            <div class="bediening">
+                <span id="plaatsing">
+                    Richt de camera op de vloer en tik om te plaatsen.
+                </span>
+            </div>
+
+        </model-viewer>
+
+        <nav aria-label="Kies een montageweergave"></nav>
+
+        <p id="status" role="status">
+            3D-model laden…
+        </p>
+    </main>
+
+    <script type="module">
+
+        // Volledige assemblage en de vijf montagestappen
+        const stappen = [
+            'Volledige assemblage',
+            'Onderstel',
+            'Draagstructuur',
+            'Platen en afwerkingsprofielen',
+            'Dakconstructie',
+            'Apparatuur en inrichting'
+        ];
+
+        const model = document.querySelector('#model');
+        const navigatie = document.querySelector('nav');
+        const bijschrift = document.querySelector('#bijschrift');
+        const status = document.querySelector('#status');
+
+        // Het bijbehorende GLB-bestand laden
+        function kiesStap(index, knop) {
+
+            if (knop.getAttribute('aria-current') === 'true') {
+                return;
+            }
+
+            const nummer = index + 1;
+            const naam = stappen[index];
+
+            for (const element of navigatie.children) {
+                element.setAttribute('aria-current', 'false');
+            }
+
+            knop.setAttribute('aria-current', 'true');
+
+            bijschrift.textContent = `${nummer} · ${naam}`;
+            model.alt = `Droomseizoen – ${naam}`;
+
+            status.textContent = '3D-model laden…';
+            model.src = `glb/${nummer}.glb`;
+        }
+
+        // Knoppen aanmaken voor iedere weergave
+        stappen.forEach((naam, index) => {
+
+            const nummer = index + 1;
+            const knop = document.createElement('button');
+
+            knop.textContent = nummer;
+
+            knop.setAttribute('aria-label', `${nummer}: ${naam}`);
+            knop.setAttribute('aria-current', String(index === 0));
+
+            knop.addEventListener('click', () => {
+                kiesStap(index, knop);
+            });
+
+            navigatie.append(knop);
+        });
+
+        // Animatie starten zodra het model geladen is
+        model.addEventListener('load', () => {
+
+            status.textContent = '';
+
+            if (model.availableAnimations.includes('Montage')) {
+                model.play();
+            }
+        });
+
+        model.addEventListener('error', () => {
+
+            status.textContent =
+                'Het model kon niet worden geladen. ' +
+                'Controleer de verbinding en open deze pagina via de webserver.';
+        });
+
+        // Foutmelding wanneer AR niet beschikbaar is
+        model.addEventListener('ar-status', (gebeurtenis) => {
+
+            if (gebeurtenis.detail.status === 'failed') {
+                status.textContent =
+                    'AR kon niet worden gestart. ' +
+                    'Probeer Safari op iPhone of Chrome ' +
+                    'op een geschikt Android-toestel.';
+            }
+        });
+
+        // Controle of de viewer geladen is
+        setTimeout(() => {
+
+            if (!customElements.get('model-viewer')) {
+                status.textContent =
+                    'De 3D-viewer kon niet worden geladen. ' +
+                    'Controleer de internetverbinding.';
+            }
+
+        }, 12000);
+
+    </script>
+
+</body>
+
+</html>
